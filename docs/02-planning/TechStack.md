@@ -5,7 +5,7 @@ Concrete, locked choices for every stage prompt to reference — no "or" between
 ## Backend
 | Concern | Choice | Why |
 |---|---|---|
-| Runtime | **.NET 8 (LTS)** | Current long-term-support release; longest support window of the available options. |
+| Runtime | **.NET 10 (LTS)** | Current long-term-support release; longest support window of the available options. |
 | Architecture | Clean Architecture — `Domain` / `Application` / `Infrastructure` / `Api` | Per ADR-001. |
 | Use-case pattern | **Plain application services** (e.g., `IAuthService.RegisterAsync(...)`), injected directly into controllers | Simpler, more direct call chain than a mediator/CQRS library — fewer files per feature, easier to review in a small stage. |
 | Data access | **EF Core**, `DbContext`/`DbSet` used directly in services (or thin per-aggregate repository interfaces only where a service genuinely needs one) | EF Core's `DbSet` already is a repository/unit-of-work abstraction; a generic repository layer on top would be redundant at this scope. |
