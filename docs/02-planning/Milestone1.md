@@ -1,36 +1,57 @@
 # Milestone 1: Solution Initialization & Secure Authentication
 
-This document outlines the scope, deliverables, and acceptance criteria for Milestone 1.
+This document defines the ordered stages for Milestone 1, the workflow used to run each stage through the coding agent safely, and the acceptance criteria for the milestone as a whole.
 
-## Scope & Objective
-Establish the technical foundation of both backend and frontend applications, set up the SQL Server database schema, and implement core user authentication (registration and login) using JWT tokens.
+## Objective
+Establish the technical foundation of both backend and frontend applications, stand up the database schema, and implement registration/login with JWT-based, role-protected access — per `docs/01-requirements/UserStories.md` (Authentication & Registration epic) and ADR-001/ADR-002.
 
-## Deliverables
+## Stage Workflow (the fail-safe mechanism)
 
-### 1. Project Scaffolding
-- **Backend:** Setup of ASP.NET Core 8.0/9.0 Clean Architecture solution with four projects:
-  - `Domain`
-  - `Application`
-  - `Infrastructure`
-  - `Api`
-- **Frontend:** Scaffolding of a new Angular 17/18 app with Core, Shared, and Feature structures.
+Each stage below is built independently, in order, following this loop:
 
-### 2. Database Integration
-- Configure Entity Framework Core with SQL Server.
-- Create migration schemas for `Users` and `Roles` tables.
-- Seed default roles (`Customer`, `Administrator`) and a default Admin user.
+1. **Branch:** Create `stage/<stage-id>` off `main`.
+2. **Prompt:** Draft the stage's prompt and supporting context together (see below), save them to `docs/03-prompts/<stage-id>-<slug>.md` and `docs/04-context/<stage-id>-<slug>.md` *before* running the agent.
+3. **Run:** Feed the prompt + context to the coding agent on that branch.
+4. **Verify:** Check the result against the stage's acceptance criteria — build/compile, run it, check behavior matches. Never merge on faith.
+5. **Record:** Write the outcome to `docs/05-agent-sessions/<stage-id>-<slug>.md` — pass/fail, any deviations from the prompt, number of retries, anything worth noting for the showcase.
+6. **Merge or discard:**
+   - **Verified:** merge `stage/<stage-id>` into `main`, mark the story `Done` in `UserStories.md`.
+   - **Failed:** fix manually and re-verify, or delete the branch and retry the prompt. **Nothing reaches `main` unverified** — this is what replaces "delete everything and start over."
 
-### 3. Authentication & Authorization API
-- Implement `POST /api/auth/register` (Customer registration).
-- Implement `POST /api/auth/login` (Authentication yielding JWT).
-- Setup JWT authentication middleware in Web API.
+All three of `docs/03-prompts`, `docs/04-context`, and `docs/05-agent-sessions` share the same `<stage-id>-<slug>.md` filename per stage, so the three files for a given stage are trivial to find side by side.
 
-### 4. SPA Authentication UI
-- Design clean login and registration components in Angular.
-- Implement an authentication service and interceptor to inject JWT tokens into outbound requests.
-- Protect routes with Angular Guards.
+## Stages
 
-## Acceptance Criteria
-- Code compilation contains zero errors on both backend and frontend.
-- API endpoints are testable via Swagger.
-- Integration tests confirm that protected routes reject unauthorized requests.
+| Stage ID | Deliverable | Layer | Depends On |
+|---|---|---|---|
+| `M1-S0` | Backend solution scaffolding: `Domain`, `Application`, `Infrastructure`, `Api` projects per ADR-001 | Backend (infra) | — |
+| `M1-S1` | Database schema & seed data: EF Core + SQL Server, `Users`/`Roles` migrations, seed `Customer`/`Administrator` roles and a default admin user | Backend (infra) | `M1-S0` |
+| `M1-S2` | Frontend app scaffolding: Angular app with Core/Shared/Feature folder structure | Frontend (infra) | — |
+| `US-1a` | Registration API endpoint | Backend | `M1-S1` |
+| `US-2a` | Login API endpoint (JWT issuance) | Backend | `M1-S1` |
+| `US-3a` | Backend route & resource protection (role-based `[Authorize]`) | Backend | `US-2a` |
+| `US-1b` | Registration UI | Frontend | `M1-S2`, `US-1a` |
+| `US-2b` | Login UI (JWT storage per ADR-002) | Frontend | `M1-S2`, `US-2a` |
+| `US-3b` | Frontend route guards (`authGuard`, `adminGuard`) | Frontend | `US-2b`, `US-3a` |
+
+Story-driven stages (`US-*`) carry their acceptance criteria in `UserStories.md`; infra stages (`M1-S*`) are scaffolding steps with no independent user-facing behavior, so their acceptance criteria live only here.
+
+### `M1-S0` Acceptance Criteria
+1. Solution contains exactly the four projects named above, referencing each other per ADR-001's dependency direction (`Domain` has zero project references).
+2. Solution builds with zero errors/warnings on a clean checkout.
+
+### `M1-S1` Acceptance Criteria
+1. EF Core migrations create `Users` and `Roles` tables (plus any join table) reflecting the fields used in `US-1a`/`US-2a`.
+2. Running migrations against a clean database seeds exactly two roles (`Customer`, `Administrator`) and one default Administrator user.
+3. Connection string is read from configuration, not hardcoded.
+
+### `M1-S2` Acceptance Criteria
+1. Angular app builds and serves with zero errors.
+2. Folder structure has `Core` (singletons: auth service, interceptors), `Shared` (reusable UI), and `Features` (route-level feature modules) directories, ready for `US-1b`/`US-2b`/`US-3b` to slot into.
+
+## Milestone Acceptance Criteria
+- All 9 stages above are `Done` and merged to `main`.
+- Backend and frontend both compile/build with zero errors.
+- All API endpoints from `US-1a`/`US-2a`/`US-3a` are testable via Swagger and behave per their acceptance criteria.
+- Frontend guards from `US-3b` correctly block unauthorized navigation, verified manually in the browser.
+- Every stage has a corresponding prompt, context, and session record committed under `docs/03-prompts`, `docs/04-context`, and `docs/05-agent-sessions`.
