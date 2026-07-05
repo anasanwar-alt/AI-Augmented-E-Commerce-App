@@ -12,6 +12,7 @@ Find the transcript path under:
 import json
 import sys
 from collections import defaultdict
+from typing import Optional
 
 # Per-model pricing, USD per 1M tokens. Cache write/read costs are expressed
 # as multipliers of that model's input price (standard across Claude models).
@@ -66,7 +67,7 @@ def aggregate(path: str) -> dict:
     return totals
 
 
-def estimate_cost(model: str, t: dict) -> float | None:
+def estimate_cost(model: str, t: dict) -> Optional[float]:
     price = PRICING.get(model)
     if not price:
         return None

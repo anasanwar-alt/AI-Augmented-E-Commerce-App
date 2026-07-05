@@ -25,7 +25,7 @@ All three of `docs/03-prompts`, `docs/04-context`, and `docs/05-agent-sessions` 
 | Stage ID | Deliverable | Layer | Depends On | Status |
 |---|---|---|---|---|
 | `M1-S0` | Backend solution scaffolding: `Domain`, `Application`, `Infrastructure`, `Api` projects per ADR-001 | Backend (infra) | — | Done |
-| `M1-S1` | Database schema & seed data: EF Core + SQL Server, `Users`/`Roles` migrations, seed `Customer`/`Administrator` roles and a default admin user | Backend (infra) | `M1-S0` | Not Started |
+| `M1-S1` | Database schema & seed data: EF Core + SQL Server, `Users`/`Roles` migrations, seed `Customer`/`Administrator` roles and a default admin user | Backend (infra) | `M1-S0` | Done |
 | `M1-S2` | Frontend app scaffolding: Angular app with Core/Shared/Feature folder structure | Frontend (infra) | — | Not Started |
 | `US-1a` | Registration API endpoint | Backend | `M1-S1` | Not Started |
 | `US-2a` | Login API endpoint (JWT issuance) | Backend | `M1-S1` | Not Started |
