@@ -28,4 +28,4 @@ To reproduce or extend this: `python docs/10-metrics/scripts/token_usage.py <pat
 
 ## Resolved: Antigravity Cost Tracking
 
-Previously an open gap (no confirmed way to see Antigravity's usage). Resolved as above once `M1-S0` actually ran: there's no token/dollar granularity, but the weekly quota percentage per model group is a real, checkable number. Remaining open question: whether upgrading past the Starter plan (or shifting the ModelStrategy.md Tier 1 default from "Low or Medium" to "Low first, escalate only on failure") meaningfully changes the quota math — see the open question raised alongside this stage's session record.
+Previously an open gap (no confirmed way to see Antigravity's usage). Resolved as above once `M1-S0` actually ran: there's no token/dollar granularity, but the weekly quota percentage per model group is a real, checkable number. In response, `ModelStrategy.md`'s Tier 1 now defaults to Low reasoning first (escalating to Medium only on failure) to conserve the shared weekly Gemini pool for the remaining Milestone 1 stages — see its Quota note for the reasoning.

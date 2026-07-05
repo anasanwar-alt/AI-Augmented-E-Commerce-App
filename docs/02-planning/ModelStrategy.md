@@ -11,16 +11,19 @@ Sub-prompts within a story are **strictly sequential, never parallel**, and stay
 
 | Tier | Models | Use for |
 |---|---|---|
-| **1 — Default** | Gemini 3.5 Flash (Low / Medium) | Scaffolding, DTOs, controller skeletons, CRUD boilerplate, EF Core migrations, Angular Material form markup. High-volume, low-ambiguity, heavily-templated code. |
+| **1 — Default** | Gemini 3.5 Flash — **Low first, Medium on failure** | Scaffolding, DTOs, controller skeletons, CRUD boilerplate, EF Core migrations, Angular Material form markup. High-volume, low-ambiguity, heavily-templated code. |
 | **2 — Standard logic** | Gemini 3.1 Pro (Low), GPT-OSS 120B (Medium), Gemini 3.5 Flash (High) | Business logic with real branching: validation composition, service methods, JWT claim mapping, route guard logic, error-response wiring. |
 | **3 — Escalation** | Gemini 3.1 Pro (High) | Security-sensitive or integration-critical work: auth middleware ordering, `[Authorize]` wiring, password hashing setup, anything touching multiple already-generated files that must stay mutually consistent. |
 | **4 — Circuit breaker (rare)** | Claude Sonnet 4.6 (Thinking) → Claude Opus 4.6 (Thinking) | Only after a stage has failed verification twice at Tier 3. Not part of normal flow — routine use here would undercut the point of the demo. Sonnet before Opus. |
 
 ## Escalation rule
-1. Run the stage/sub-prompt at its assigned tier.
-2. If verification fails, retry **once** at the same tier with corrective context (what was wrong, pointing at the specific AC that failed).
-3. If it fails again, escalate exactly one tier up. Do not repeat the same tier indefinitely.
-4. Record every escalation in the stage's `docs/05-agent-sessions/<stage-id>-<slug>.md` file: which tier was assigned, what was actually needed, and why the lower tier fell short. This is genuinely useful data for the project showcase.
+1. Run the stage/sub-prompt at its assigned tier. **Within Tier 1, always try Low first** — only step up to Medium if Low fails (see Quota note below).
+2. If verification fails, retry **once** at the same reasoning level with corrective context (what was wrong, pointing at the specific AC that failed).
+3. If it fails again, escalate one level up — Tier 1 Low → Tier 1 Medium → Tier 2 → Tier 3 → Tier 4. Do not repeat the same level indefinitely.
+4. Record every escalation in the stage's `docs/05-agent-sessions/<stage-id>-<slug>.md` file: which level was assigned, what was actually needed, and why the lower level fell short. This is genuinely useful data for the project showcase.
+
+### Quota note (added after `M1-S0`)
+Antigravity's Starter plan pools weekly quota across all models in a group ("Gemini Models" vs. "Claude and GPT models"), consumed proportionally to token cost — not a per-model allowance. `M1-S0`, a simple mechanical scaffolding stage, consumed ~23% of the weekly Gemini pool at Medium reasoning. That's why Tier 1 now defaults to Low first: at Medium's consumption rate, the shared pool couldn't cover all the Gemini-tier stages remaining in Milestone 1 within a week. See `docs/10-metrics/Cost.md` for the running quota log.
 
 ## Milestone 1 stage-to-tier mapping
 | Stage | Sub-prompt | Tier |
