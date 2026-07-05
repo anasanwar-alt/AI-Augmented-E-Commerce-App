@@ -8,9 +8,9 @@ Running log of what it actually costs (in tokens/dollars) to build this applicat
 
 **Pricing model** (per 1M tokens, USD): a model has a base input price and output price. Cache writes cost a multiple of the input price (1.25× for a 5-minute TTL entry, 2× for a 1-hour TTL entry); cache reads cost 0.1× the input price. Anthropic sometimes offers time-bound introductory pricing below the standard rate — check current pricing before reusing a stale multiplier past its stated expiry.
 
-**Antigravity (code-generation stages):** not yet resolved — see Known Gap below.
+**Antigravity (code-generation stages):** no per-request token or dollar figure is exposed. What *is* available (Settings → Models) is a **weekly quota percentage per model group** — "Gemini Models" and "Claude and GPT models" share a pooled weekly limit each, consumed proportionally to token cost. That's the only signal the Starter plan gives us, so the proxy metric is the quota-percentage delta (before → after) for each stage. It resets weekly. This isn't token- or dollar-precise, but it's honest, available data — see the Antigravity Log below.
 
-## Log
+## Claude Log (planning/docs work)
 
 | Date | Phase | Model | Turns | Input | Cache Read | Cache Write | Output | Est. Cost (USD) |
 |---|---|---|---|---|---|---|---|---|
@@ -18,10 +18,14 @@ Running log of what it actually costs (in tokens/dollars) to build this applicat
 
 To reproduce or extend this: `python docs/10-metrics/scripts/token_usage.py <path-to-session.jsonl>`.
 
-## Known Gap: Antigravity Cost Tracking
+## Antigravity Log (code-generation stages)
 
-Not yet solved. Antigravity (used for the actual code-generation stages, per `docs/02-planning/ModelStrategy.md`) doesn't have a confirmed equivalent to the Claude Code JSONL transcript this script relies on. Before `M1-S0` produces real cost data, figure out:
-- Whether Antigravity surfaces per-request token counts or cost anywhere in its UI.
-- If not, whether it's feasible to log estimated tokens manually per stage (model tier + rough input/output size) as a fallback.
+| Date | Stage | Model | Weekly quota before → after | Notes |
+|---|---|---|---|---|
+| 2026-07-06 | `M1-S0` (backend scaffolding) | Gemini 3.5 Flash (Medium) | ~100% → 77% (Gemini pool) | First real data point. **23 percentage points of the shared weekly Gemini quota consumed by one simple, mechanical scaffolding stage** — at that rate, roughly 4 similar stages fit in a week on the Starter plan before the pool resets. Worth pacing the remaining 8 Milestone 1 stages around this rather than assuming unlimited runway. Claude/GPT pool was untouched (100%) since this stage used a Gemini model. |
 
-Revisit this the first time a stage actually runs.
+**How to log a new Antigravity row:** check Settings → Models in Antigravity immediately before and after running a stage, note the percentage for whichever pool the assigned model draws from (Gemini, or Claude/GPT), and record the delta.
+
+## Resolved: Antigravity Cost Tracking
+
+Previously an open gap (no confirmed way to see Antigravity's usage). Resolved as above once `M1-S0` actually ran: there's no token/dollar granularity, but the weekly quota percentage per model group is a real, checkable number. Remaining open question: whether upgrading past the Starter plan (or shifting the ModelStrategy.md Tier 1 default from "Low or Medium" to "Low first, escalate only on failure") meaningfully changes the quota math — see the open question raised alongside this stage's session record.

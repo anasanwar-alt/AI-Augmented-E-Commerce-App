@@ -22,17 +22,17 @@ All three of `docs/03-prompts`, `docs/04-context`, and `docs/05-agent-sessions` 
 
 ## Stages
 
-| Stage ID | Deliverable | Layer | Depends On |
-|---|---|---|---|
-| `M1-S0` | Backend solution scaffolding: `Domain`, `Application`, `Infrastructure`, `Api` projects per ADR-001 | Backend (infra) | — |
-| `M1-S1` | Database schema & seed data: EF Core + SQL Server, `Users`/`Roles` migrations, seed `Customer`/`Administrator` roles and a default admin user | Backend (infra) | `M1-S0` |
-| `M1-S2` | Frontend app scaffolding: Angular app with Core/Shared/Feature folder structure | Frontend (infra) | — |
-| `US-1a` | Registration API endpoint | Backend | `M1-S1` |
-| `US-2a` | Login API endpoint (JWT issuance) | Backend | `M1-S1` |
-| `US-3a` | Backend route & resource protection (role-based `[Authorize]`) | Backend | `US-2a` |
-| `US-1b` | Registration UI | Frontend | `M1-S2`, `US-1a` |
-| `US-2b` | Login UI (JWT storage per ADR-002) | Frontend | `M1-S2`, `US-2a` |
-| `US-3b` | Frontend route guards (`authGuard`, `adminGuard`) | Frontend | `US-2b`, `US-3a` |
+| Stage ID | Deliverable | Layer | Depends On | Status |
+|---|---|---|---|---|
+| `M1-S0` | Backend solution scaffolding: `Domain`, `Application`, `Infrastructure`, `Api` projects per ADR-001 | Backend (infra) | — | Done |
+| `M1-S1` | Database schema & seed data: EF Core + SQL Server, `Users`/`Roles` migrations, seed `Customer`/`Administrator` roles and a default admin user | Backend (infra) | `M1-S0` | Not Started |
+| `M1-S2` | Frontend app scaffolding: Angular app with Core/Shared/Feature folder structure | Frontend (infra) | — | Not Started |
+| `US-1a` | Registration API endpoint | Backend | `M1-S1` | Not Started |
+| `US-2a` | Login API endpoint (JWT issuance) | Backend | `M1-S1` | Not Started |
+| `US-3a` | Backend route & resource protection (role-based `[Authorize]`) | Backend | `US-2a` | Not Started |
+| `US-1b` | Registration UI | Frontend | `M1-S2`, `US-1a` | Not Started |
+| `US-2b` | Login UI (JWT storage per ADR-002) | Frontend | `M1-S2`, `US-2a` | Not Started |
+| `US-3b` | Frontend route guards (`authGuard`, `adminGuard`) | Frontend | `US-2b`, `US-3a` | Not Started |
 
 Story-driven stages (`US-*`) carry their acceptance criteria in `UserStories.md`; infra stages (`M1-S*`) are scaffolding steps with no independent user-facing behavior, so their acceptance criteria live only here.
 
